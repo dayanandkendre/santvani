@@ -114,25 +114,36 @@
     .search-box i{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:#ffb703}
     .search-tools{max-width:900px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.88rem;color:#9a9aa8}
     .no-result{display:none;max-width:900px;margin:10px auto;text-align:center;color:#b5b5c2;padding:24px;background:#14141a;border-radius:12px}
-    .index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding:18px 0 4px}
-    .grid-card{background:linear-gradient(180deg,#181820 0%,#111116 100%);border:1px solid rgba(255,183,3,.18);border-radius:14px;padding:18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;justify-content:space-between;transition:all .25s ease;box-shadow:0 4px 15px rgba(0,0,0,.35)}
-    .grid-card:hover{transform:translateY(-4px);border-color:#ffb703;box-shadow:0 10px 25px rgba(255,183,3,.18);background:linear-gradient(180deg,#22222d 0%,#15151c 100%)}
-    .card-badge-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-    .ch-badge{background:rgba(255,183,3,.12);color:#ffb703;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,183,3,.3)}
-    .ovi-count-pill{font-size:.76rem;background:rgba(255,255,255,.06);color:#e0a96d;padding:3px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
-    .card-body{flex:1;margin-bottom:12px}
-    .ch-title{font-family:'Rozha One',serif;font-size:1.15rem;color:#ffb703;margin:0 0 6px;line-height:1.5}
-    .ch-sub{font-size:.84rem;color:#b5b5c2;line-height:1.6;margin:0}
-    .card-action{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:.83rem;color:#ffb703;font-weight:500}
-    .action-arrow{font-size:1.05rem;transition:transform .2s ease}.grid-card:hover .action-arrow{transform:translateX(4px)}
+
+    /* ===== प्रीमियम कांड कार्ड्स (इमेजसह) ===== */
+    .index-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:18px 0 4px}
+    .grid-card{position:relative;flex:0 0 calc((100% - 60px)/4);display:flex;flex-direction:column;background:linear-gradient(180deg,#181820 0%,#111116 100%);border:1px solid rgba(255,183,3,.2);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+    .grid-card:hover{transform:translateY(-6px);border-color:#ffb703;box-shadow:0 14px 34px rgba(255,183,3,.22)}
+    .card-media{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0e0e12}
+    .card-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}
+    .grid-card:hover .card-media img{transform:scale(1.07)}
+    .card-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(17,17,22,.96) 100%);pointer-events:none}
+    .card-badge-row{position:absolute;top:12px;left:12px;right:12px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+    .ch-badge{background:rgba(255,183,3,.92);color:#120202;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:20px}
+    .ovi-count-pill{font-size:.74rem;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f3e5ab;padding:4px 10px;border-radius:20px;border:1px solid rgba(255,183,3,.35)}
+    .card-body{flex:1;padding:6px 18px 10px;margin-top:-4px}
+    .ch-title{position:relative;font-family:'Rozha One',serif;font-size:1.45rem;color:#ffb703;margin:0 0 14px;padding-bottom:12px;line-height:1.4}
+    .ch-title::after{content:"";position:absolute;left:0;bottom:0;width:44px;height:2px;background:linear-gradient(90deg,#ffb703,transparent);transition:width .3s ease}
+    .grid-card:hover .ch-title::after{width:90px}
+    .ch-sub{font-size:.85rem;color:#b5b5c2;line-height:1.7;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+    .card-action{display:flex;justify-content:space-between;align-items:center;margin:0 18px;padding:12px 0 16px;border-top:1px solid rgba(255,255,255,.08);font-size:.85rem;color:#ffb703;font-weight:500}
+    .action-arrow{font-size:1.1rem;transition:transform .25s ease}
+    .grid-card:hover .action-arrow{transform:translateX(6px)}
+    /* ===== कार्ड्स संपले ===== */
+
     .editor-note{max-width:900px;margin:0 auto 30px;background:#14141a;border:1px dashed rgba(255,183,3,.3);border-radius:10px;padding:14px 18px;color:#b5b5c2;line-height:1.8;font-size:.92rem}.editor-note a{color:#ffb703}
     .jayghosh{text-align:center;color:#ffb703;font-family:'Rozha One',serif;font-size:1.25rem;margin:20px 0}
     .rs-other-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,183,3,.2);border-radius:12px;padding:22px;max-width:950px;margin:0 auto}
     .rs-links-wrap{display:flex;flex-wrap:wrap;gap:10px}
     .rs-link-pill{display:inline-block;padding:7px 14px;background:rgba(255,183,3,.08);color:#f3e5ab;border:1px solid rgba(255,183,3,.25);border-radius:20px;font-size:.88rem;text-decoration:none}
     .rs-link-pill:hover{background:#ffb703;color:#120202}
-    @media(max-width:992px){.index-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:550px){.index-grid{grid-template-columns:1fr}.header-title{font-size:1.7rem}.stats-bar{flex-wrap:wrap;gap:10px}.facts th{width:38%}}
+    @media(max-width:992px){.grid-card{flex-basis:calc((100% - 20px)/2)}}
+    @media(max-width:550px){.grid-card{flex-basis:100%}.header-title{font-size:1.7rem}.stats-bar{flex-wrap:wrap;gap:10px}.facts th{width:38%}}
     </style>
 </head>
 <body style="background-color:#0b0b0e;color:#eaeaf0;">
@@ -209,62 +220,89 @@
       <h2>श्रीभावार्थ रामायण – सात कांड</h2>
       <p>खालील कांडावर क्लिक करून त्यातील सर्व अध्याय वाचा.</p>
       <div class="index-grid">
-          <a href="balkand/balkand.html" class="grid-card">
+        <a href="balkand/balkand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/balkand.webp" alt="बालकांड – श्रीराम जन्म व सीता विवाह" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड १</span><span class="ovi-count-pill">२७ अध्याय · ३,३१६ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">बालकांड</h3>
-                <p class="ch-sub">मंगलाचरण, श्रीराम जन्म, बाललीला, विश्वामित्र यज्ञरक्षण, अहल्या उद्धार, शिवधनुष्य भंग आणि श्रीराम-सीता विवाह.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="ayodhyakand/ayodhyakand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">बालकांड</h3>
+            <p class="ch-sub">मंगलाचरण, श्रीराम जन्म, बाललीला, विश्वामित्र यज्ञरक्षण, अहल्या उद्धार, शिवधनुष्य भंग आणि श्रीराम-सीता विवाह.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="ayodhyakand/ayodhyakand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/ayodhyakand.webp" alt="अयोध्याकांड – श्रीराम वनगमन" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड २</span><span class="ovi-count-pill">१८ अध्याय · २,२५७ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">अयोध्याकांड</h3>
-                <p class="ch-sub">श्रीराम राज्याभिषेक तयारी, मंथरा-कैकेयी संवाद, कैकेयीचे दोन वर, श्रीराम वनगमन, दशरथ वियोग आणि भरत-राम भेट.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="aranyakand/aranyakand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">अयोध्याकांड</h3>
+            <p class="ch-sub">श्रीराम राज्याभिषेक तयारी, मंथरा-कैकेयी संवाद, कैकेयीचे दोन वर, श्रीराम वनगमन, दशरथ वियोग आणि भरत-राम भेट.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="aranyakand/aranyakand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/aranyakand.webp" alt="अरण्यकांड – पंचवटी निवास व सीताहरण" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड ३</span><span class="ovi-count-pill">२३ अध्याय · ३,२७९ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">अरण्यकांड</h3>
-                <p class="ch-sub">दंडकारण्य वास, अत्री-अगस्ती ऋषीमुनींची भेट, पंचवटी निवास, शूर्पणखा प्रसंग, खर-दूषण वध, सुवर्णमृग माया, सीताहरण आणि शबरी भेट.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="kishkindhakand/kishkindhakand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">अरण्यकांड</h3>
+            <p class="ch-sub">दंडकारण्य वास, अत्री-अगस्ती ऋषीमुनींची भेट, पंचवटी निवास, शूर्पणखा प्रसंग, खर-दूषण वध, सुवर्णमृग माया, सीताहरण आणि शबरी भेट.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="kishkindhakand/kishkindhakand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/kishkindhakand.webp" alt="किष्किंधाकांड – हनुमान-श्रीराम भेट" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड ४</span><span class="ovi-count-pill">१८ अध्याय · २,६४४ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">किष्किंधाकांड</h3>
-                <p class="ch-sub">हनुमान-श्रीराम भेट, सुग्रीव मैत्री, वाली वध, सुग्रीव राज्याभिषेक, वर्षा ऋतू वर्णन, सीता शोधासाठी वानरसेनेचे प्रस्थान आणि संपाती भेट.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="sundarkand/sundarkand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">किष्किंधाकांड</h3>
+            <p class="ch-sub">हनुमान-श्रीराम भेट, सुग्रीव मैत्री, वाली वध, सुग्रीव राज्याभिषेक, वर्षा ऋतू वर्णन, सीता शोधासाठी वानरसेनेचे प्रस्थान आणि संपाती भेट.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="sundarkand/sundarkand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/sundarkand.webp" alt="सुंदरकांड – हनुमानाचे लंकादहन" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड ५</span><span class="ovi-count-pill">४२ अध्याय · ६,१९४ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">सुंदरकांड</h3>
-                <p class="ch-sub">हनुमानाचे समुद्र उल्लंघन, मैनाक-सुरसा-सिंहिका प्रसंग, लंका प्रवेश, अशोकवाटिकेत सीता दर्शन, अक्षयकुमार वध, लंकादहन आणि श्रीरामांना निरोप.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="yuddhakand/yuddhakand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">सुंदरकांड</h3>
+            <p class="ch-sub">हनुमानाचे समुद्र उल्लंघन, मैनाक-सुरसा-सिंहिका प्रसंग, लंका प्रवेश, अशोकवाटिकेत सीता दर्शन, अक्षयकुमार वध, लंकादहन आणि श्रीरामांना निरोप.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="yuddhakand/yuddhakand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/yuddhakand.webp" alt="युद्धकांड – श्रीराम-रावण युद्ध" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड ६</span><span class="ovi-count-pill">९२ अध्याय · १५,५४७ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">युद्धकांड</h3>
-                <p class="ch-sub">समुद्रावर सेतू बंधन, विभीषण शरणागती, अंगद शिष्टाई, कुंभकर्ण व मेघनाद वध, अहिरावण-महिरावण वध, रावण वध, सीता अग्निपरीक्षा आणि अयोध्येत श्रीराम राज्याभिषेक.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
-          <a href="uttarakand/uttarakand.html" class="grid-card">
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">युद्धकांड</h3>
+            <p class="ch-sub">समुद्रावर सेतू बंधन, विभीषण शरणागती, अंगद शिष्टाई, कुंभकर्ण व मेघनाद वध, अहिरावण-महिरावण वध, रावण वध, सीता अग्निपरीक्षा आणि अयोध्येत श्रीराम राज्याभिषेक.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
+
+        <a href="uttarakand/uttarakand.html" class="grid-card">
+          <div class="card-media">
+            <img src="/images/uttarakand.webp" alt="उत्तरकांड – लव-कुश व श्रीरामांचे वैकुंठ गमन" width="800" height="600" loading="lazy">
             <div class="card-badge-row"><span class="ch-badge">कांड ७</span><span class="ovi-count-pill">७७ अध्याय · ५,३८४ रचना</span></div>
-            <div class="card-body">
-                <h3 class="ch-title">उत्तरकांड</h3>
-                <p class="ch-sub">अगस्ती ऋषी संवाद, रावणाची पूर्वकथा, सीता वनवास व वाल्मीकी आश्रम, लव-कुश जन्म व रामायण गान, श्रीरामांचा अश्वमेध यज्ञ, सीतेचा भूमीप्रवेश आणि श्रीरामांचे वैकुंठ गमन.</p>
-            </div>
-            <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
-          </a>
+          </div>
+          <div class="card-body">
+            <h3 class="ch-title">उत्तरकांड</h3>
+            <p class="ch-sub">अगस्ती ऋषी संवाद, रावणाची पूर्वकथा, सीता वनवास व वाल्मीकी आश्रम, लव-कुश जन्म व रामायण गान, श्रीरामांचा अश्वमेध यज्ञ, सीतेचा भूमीप्रवेश आणि श्रीरामांचे वैकुंठ गमन.</p>
+          </div>
+          <div class="card-action"><span>कांड उघडा</span><span class="action-arrow">→</span></div>
+        </a>
       </div>
     </section>
 
