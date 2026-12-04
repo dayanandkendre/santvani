@@ -11,9 +11,9 @@
 
 /* मुख्य अभंग + अर्थ अल्ट्रा प्रीमियम कार्ड */
 .sarth-card {
-    background-color: var(--bg-card); /* तुमच्या मूळ कोडमधील मखमली फिकट डार्क रंग */
-    border: 1px solid var(--border-gold);
-    border-top: 4px solid var(--primary-color); /* पवित्र भगवा / मरून टॉप बॉर्डर */
+    background-color: var(--bg-surface); /* तुमच्या मूळ कोडमधील मखमली फिकट डार्क रंग */
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--saffron); /* पवित्र भगवा / मरून टॉप बॉर्डर */
     border-radius: 15px;
     padding: 30px;
     margin-bottom: 40px;
@@ -24,7 +24,7 @@
 
 .sarth-card:hover {
     transform: translateY(-5px);
-    border-color: var(--secondary-color); /* होव्हर केल्यावर चमचमणारा सोनेरी रंग */
+    border-color: var(--royal-gold); /* होव्हर केल्यावर चमचमणारा सोनेरी रंग */
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
 }
 
@@ -33,13 +33,13 @@
     position: absolute;
     top: -16px;
     left: 40px;
-    background: linear-gradient(135deg, var(--primary-color), #e65100);
-    color: var(--text-light);
+    background: linear-gradient(135deg, var(--saffron), #e65100);
+    color: var(--text-white);
     padding: 5px 22px;
     border-radius: 30px;
     font-family: 'Rozha One', serif;
     font-size: 0.95rem;
-    border: 1px solid var(--secondary-color);
+    border: 1px solid var(--royal-gold);
     box-shadow: 0 4px 15px rgba(255, 111, 0, 0.3);
 }
 
@@ -57,12 +57,12 @@
     font-family: 'Rozha One', serif; /* भारदस्त देवनागरी फॉन्ट */
     font-size: 1.3rem;
     line-height: 2.2;
-    color: var(--text-light);
+    color: var(--text-white);
     text-align: center;
     padding: 25px 20px;
     background: rgba(0, 0, 0, 0.25); /* हलका अंतर्गत डार्क बॉक्स */
     border-radius: 10px;
-    border: 1px dashed var(--border-gold);
+    border: 1px dashed var(--border-subtle);
 }
 
 /* उजवी बाजू - शांत आणि वाचनीय भावार्थ */
@@ -75,7 +75,7 @@
 
 /* भावार्थ हेडिंग स्टाईल */
 .sarth-arth-side strong {
-    color: var(--secondary-color); /* सोनेरी भावार्थ हेडिंग */
+    color: var(--royal-gold); /* सोनेरी भावार्थ हेडिंग */
     display: block;
     margin-bottom: 10px;
     font-size: 1.2rem;
@@ -103,8 +103,8 @@
     position: absolute;
     top: 100%;        /* 'इतर' च्या अगदी खालून सुरू होईल */
     left: 0;          /* डाव्या कोपऱ्यात न पळता 'इतर' च्या रेषेत लॉक राहील */
-    background-color: var(--bg-card); /* तुमच्या थीमचा मखमली डार्क रंग */
-    border: 1.5px solid var(--secondary-color); /* सोनेरी बॉर्डर */
+    background-color: var(--bg-surface); /* तुमच्या थीमचा मखमली डार्क रंग */
+    border: 1.5px solid var(--royal-gold); /* सोनेरी बॉर्डर */
     border-radius: 8px;
     min-width: 190px;
     padding: 8px 0;
@@ -138,7 +138,7 @@
 
 /* ड्रॉपडाऊनमधील लिंक्सचा लुक */
 .dropdown-menu li a {
-    color: var(--text-light) !important;
+    color: var(--text-white) !important;
     padding: 10px 15px !important;
     display: block !important;
     font-size: 0.95rem !important;
@@ -149,7 +149,7 @@
 
 /* होव्हर केल्यावर भगवा आणि सोनेरी इफेक्ट */
 .dropdown-menu li a:hover {
-    background: linear-gradient(90deg, var(--primary-color), transparent);
+    background: linear-gradient(90deg, var(--saffron), transparent);
     color: #fff !important;
     padding-left: 22px !important; /* प्रीमियम सरकणारा इफेक्ट */
 }
@@ -162,9 +162,9 @@
     position: fixed;
     bottom: 30px;
     right: 30px;
-    background: linear-gradient(135deg, var(--primary-color), #e65100);
+    background: linear-gradient(135deg, var(--saffron), #e65100);
     color: #ffffff;
-    border: 2px solid var(--secondary-color);
+    border: 2px solid var(--royal-gold);
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -179,8 +179,8 @@
 }
 
 .back-to-top:hover {
-    background: var(--secondary-color);
-    color: var(--bg-dark);
+    background: var(--royal-gold);
+    color: var(--bg-deep, #0f0a05);
     transform: translateY(-5px);
     box-shadow: 0 8px 20px rgba(255, 179, 0, 0.4);
 }

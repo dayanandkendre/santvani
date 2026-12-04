@@ -2,12 +2,27 @@
    संतवाणी गाथा - १००% वर्किंग क्लीन script.js फाईल
    ========================================================================== */
 
+function findAbhangElement(id, prefix, trigger) {
+    if (trigger) {
+        var card = trigger.closest('.sarth-grid');
+        if (card) {
+            if (prefix === 'abhang-text-') return card.querySelector('.abhang-text');
+            if (prefix === 'bhavarth-text-') return card.querySelector('.bhavarth-text');
+            var originalId = prefix + id;
+            return Array.from(card.querySelectorAll('[id]')).find(function (element) {
+                return element.id === originalId || element.id.startsWith(originalId + '--');
+            });
+        }
+    }
+    return document.getElementById(prefix + id);
+}
+
 // १. अभंग आणि भावार्थ टॉगल फंक्शन (नवीन CSS ला परफेक्ट सपोर्ट करणारे)
-function toggleAbhangView(id) {
-    var abhangElement = document.getElementById("abhang-text-" + id);
-    var bhavarthElement = document.getElementById("bhavarth-text-" + id);
-    var btnElement = document.getElementById("toggle-btn-" + id);
-    var badgeElement = document.getElementById("badge-" + id);
+function toggleAbhangView(id, trigger) {
+    var abhangElement = findAbhangElement(id, "abhang-text-", trigger);
+    var bhavarthElement = findAbhangElement(id, "bhavarth-text-", trigger);
+    var btnElement = findAbhangElement(id, "toggle-btn-", trigger);
+    var badgeElement = findAbhangElement(id, "badge-", trigger);
 
     if (abhangElement && bhavarthElement) {
         // जर अभंग दिसत असेल (म्हणजे तो none नसेल)
@@ -17,7 +32,9 @@ function toggleAbhangView(id) {
             bhavarthElement.style.setProperty('display', 'block', 'important');
             
             if (btnElement) {
-                btnElement.innerHTML = '<i class="fa-solid fa-book-open"></i> <span>अभंग पहा</span>';
+                btnElement.innerHTML = '<i class="fa-solid fa-book-open" aria-hidden="true"></i> <span>अभंग पहा</span>';
+                btnElement.setAttribute('aria-label', 'अभंग पहा');
+                btnElement.title = 'अभंग पहा';
             }
             if (badgeElement) {
                 badgeElement.innerText = 'भावार्थ/अर्थ';
@@ -29,7 +46,9 @@ function toggleAbhangView(id) {
             bhavarthElement.style.setProperty('display', 'none', 'important');
             
             if (btnElement) {
-                btnElement.innerHTML = '<i class="fa-solid fa-eye"></i> <span>भावार्थ पहा</span>';
+                btnElement.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>भावार्थ पहा</span>';
+                btnElement.setAttribute('aria-label', 'भावार्थ पहा');
+                btnElement.title = 'भावार्थ पहा';
             }
             if (badgeElement) {
                 badgeElement.innerText = 'अभंग रचना';
@@ -40,9 +59,9 @@ function toggleAbhangView(id) {
 }
 
 // २. मजकूर कॉपी करणे (सुबक फॉरमॅटसह)
-function copyAbhangText(id) {
-    var abhangElem = document.getElementById("abhang-text-" + id);
-    var bhavarthElem = document.getElementById("bhavarth-text-" + id);
+function copyAbhangText(id, trigger) {
+    var abhangElem = findAbhangElement(id, "abhang-text-", trigger);
+    var bhavarthElem = findAbhangElement(id, "bhavarth-text-", trigger);
     
     if (abhangElem && bhavarthElem) {
         var fullText = "॥ अभंग " + id + " ॥\n\n" + abhangElem.innerText.trim() + "\n\nअर्थ:\n" + bhavarthElem.innerText.trim();
@@ -58,8 +77,8 @@ function copyAbhangText(id) {
 }
 
 // ३. सोशल शेअरिंग (व्हॉट्सॲप आणि सिस्टीम शेअर)
-function shareAbhang(id) {
-    var abhangElem = document.getElementById("abhang-text-" + id);
+function shareAbhang(id, trigger) {
+    var abhangElem = findAbhangElement(id, "abhang-text-", trigger);
     if (abhangElem) {
         var shareText = "॥ अभंग " + id + " ॥\n\n" + abhangElem.innerText.trim() + "\n\nअधिक अभंगांसाठी भेट द्या: " + window.location.href;
         
@@ -76,9 +95,9 @@ function shareAbhang(id) {
 }
 
 // ४. ९:१६ कडक सार्थ इमेज जनरेटर (Rozha One फॉन्ट आणि वर्ड-रॅपसह)
-function saveAbhangAsImage(id) {
-    var abhangTextElem = document.getElementById("abhang-text-" + id);
-    var bhavarthTextElem = document.getElementById("bhavarth-text-" + id);
+function saveAbhangAsImage(id, trigger) {
+    var abhangTextElem = findAbhangElement(id, "abhang-text-", trigger);
+    var bhavarthTextElem = findAbhangElement(id, "bhavarth-text-", trigger);
     
     if (!abhangTextElem || !bhavarthTextElem) return;
 

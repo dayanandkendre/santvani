@@ -257,6 +257,7 @@
     var tabsEl = $('#svTabs'), panel = $('#svAbPanel');
     function renderAbhang(idx) {
       $$('.sv-tab', tabsEl).forEach(function (b, k) { var on = k === idx; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+      panel.setAttribute('aria-labelledby', 'svTab' + idx);
       var a = tabRows[idx];
       if (!a) { panel.innerHTML = '<p class="sv-note">या दिवसाचा अभंग लवकरच प्रकाशित होईल.</p>'; return; }
       var verse = (a.verse || '').split('|').map(function (st) { return st.trim(); }).filter(Boolean).map(function (st) {
@@ -289,7 +290,7 @@
     }
     WEEK_S.forEach(function (w, k) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'sv-tab' + (k === td.dow ? ' today' : ''); b.id = 'svTab' + k; b.setAttribute('role', 'tab'); b.textContent = w;
+      b.type = 'button'; b.className = 'sv-tab' + (k === td.dow ? ' today' : ''); b.id = 'svTab' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', panel.id); b.textContent = w;
       if (!tabRows[k]) b.disabled = true;
       b.addEventListener('click', function () { renderAbhang(k); });
       b.addEventListener('keydown', function (e) {

@@ -256,7 +256,7 @@
             <!-- १. आळंदी संजीवन समाधी सोहळा -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/sanjivan-samadhi-special.webp" alt="संत ज्ञानेश्वर महाराज संजीवन समाधी सोहळा आळंदी" loading="lazy">
+                    <img src="images/sanjivan-samadhi-special.webp" width="2752" height="1536" decoding="async" alt="संत ज्ञानेश्वर महाराज संजीवन समाधी सोहळा आळंदी" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -269,7 +269,7 @@
             <!-- २. उत्पत्ती एकादशी -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/cat-ekadashi.webp" alt="उत्पत्ती एकादशी व्रत कथा व पारणे" loading="lazy">
+                    <img src="images/cat-ekadashi.webp" width="1672" height="941" decoding="async" alt="उत्पत्ती एकादशी व्रत कथा व पारणे" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -282,7 +282,7 @@
             <!-- ३. मार्गशीर्ष गुरुवार -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/margashirsha-guruvar-mahalakshmi-banner.webp" alt="मार्गशीर्ष गुरुवार महालक्ष्मी व्रत" loading="lazy">
+                    <img src="images/margashirsha-guruvar-mahalakshmi-banner.webp" width="2752" height="1536" decoding="async" alt="मार्गशीर्ष गुरुवार महालक्ष्मी व्रत" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -295,7 +295,7 @@
             <!-- ४. सर्व सण-उत्सव -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/cat-utsav-wari.webp" alt="वारी आणि सण-उत्सव" loading="lazy">
+                    <img src="images/cat-utsav-wari.webp" width="1672" height="941" decoding="async" alt="वारी आणि सण-उत्सव" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -1080,7 +1080,7 @@
             <!-- ग्रिड २: वारी आणि सण-उत्सव -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/cat-utsav-wari.webp" alt="वारी आणि सण-उत्सव" loading="lazy">
+                    <img src="images/cat-utsav-wari.webp" width="1672" height="941" decoding="async" alt="वारी आणि सण-उत्सव" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -1093,7 +1093,7 @@
             <!-- ग्रिड ३: पावन एकादशी व्रत -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
-                    <img src="images/cat-ekadashi.webp" alt="पावन एकादशी व्रत" loading="lazy">
+                    <img src="images/cat-ekadashi.webp" width="1672" height="941" decoding="async" alt="पावन एकादशी व्रत" loading="lazy">
                     <div class="cat-overlay"></div>
                 </div>
                 <div class="cat-info">
@@ -1419,7 +1419,7 @@
             <p class="copyright-text">© २०२६ संतवाणी लायब्ररी. सर्व हक्क सुरक्षित. | रचना वारकरी संप्रदाय चरणी समर्पित.</p>
         </div>
     </footer>
-<script src="menu.js"></script>
+<script src="menu.js" defer></script>
 <script src="dashboard.js" defer></script>
 
 <script>
@@ -1441,8 +1441,17 @@
   // Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js')
-        .then(function (reg) { console.log('Santvani Offline Ready!', reg.scope); })
+      navigator.serviceWorker.getRegistration('/')
+        .then(function (registration) {
+          // Leave a legacy push registration at / intact for existing subscribers.
+          if (registration && [registration.active, registration.waiting, registration.installing].some(function (worker) {
+            return worker && new URL(worker.scriptURL).pathname !== '/sw.js';
+          })) return;
+          return navigator.serviceWorker.register('/sw.js', {
+            scope: '/',
+            updateViaCache: 'none'
+          });
+        })
         .catch(function (err) { console.log('ServiceWorker registration failed: ', err); });
     });
   }

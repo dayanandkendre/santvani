@@ -101,6 +101,14 @@
             border-color: #ffcc00;
             outline: none;
         }
+        .form-control::placeholder {
+            color: #a6a6a6;
+            opacity: 1;
+        }
+        form .form-control:focus-visible {
+            outline: 2px solid #ffcc00;
+            outline-offset: 2px;
+        }
         .btn-submit {
             background: linear-gradient(135deg, #ffcc00, #ff9900);
             color: #000000;
@@ -317,7 +325,7 @@
                         </div>
                         <button type="submit" id="submitBtn" disabled class="btn-submit">संदेश पाठवा <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>
                         
-                        <div id="form-status"></div>
+                        <div id="form-status" role="status"></div>
                     </form>
                 </div>
             </div>
@@ -410,7 +418,7 @@
         </div>
     </footer>
 
-    <script src="menu.js"></script>
+    <script src="menu.js" defer></script>
 
     <!-- Firebase Realtime Database Script -->
     <script type="module">

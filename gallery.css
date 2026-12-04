@@ -14,7 +14,7 @@
 .gx-item img{display:block;width:100%;height:auto;transition:transform .5s}
 .gx-item:hover img{transform:scale(1.05)}
 .gx-item span{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;font-size:.85rem;color:var(--text-white);background:linear-gradient(transparent,rgba(15,10,5,.92));opacity:0;transition:.3s}
-.gx-item:hover span{opacity:1}
+.gx-item:hover span,.gx-item:focus-visible span{opacity:1}
 .gx-text{max-width:760px;margin:0 auto 40px;text-align:center;color:var(--text-muted)}
 .gx-photo{max-width:980px;margin:0 auto;text-align:center}
 .gx-photo img{max-width:100%;max-height:72vh;width:auto;height:auto;border-radius:14px;border:1px solid var(--border-subtle);box-shadow:var(--shadow-royal)}

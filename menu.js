@@ -5,78 +5,123 @@ document.addEventListener("DOMContentLoaded", function () {
     function initNavigation() {
         const navContainer = document.querySelector(".nav-container");
         const navLinks = document.querySelector(".nav-links");
+        if (!navContainer || !navLinks) return;
 
-        if (navContainer && navLinks) {
-            let overlay = document.querySelector(".menu-overlay");
-            if (!overlay) {
-                overlay = document.createElement("div");
-                overlay.className = "menu-overlay";
-                document.body.appendChild(overlay);
+        const mobile = window.matchMedia("(max-width: 768px)");
+        const disclosures = [];
+        let overlay = document.querySelector(".menu-overlay");
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.className = "menu-overlay";
+            document.body.appendChild(overlay);
+        }
+        overlay.setAttribute("aria-hidden", "true");
+
+        let hamburger = document.querySelector(".hamburger-toggle");
+        if (!hamburger) {
+            hamburger = document.createElement("button");
+            hamburger.className = "hamburger-toggle";
+            hamburger.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+            navLinks.before(hamburger);
+        }
+        hamburger.type = "button";
+        if (!navLinks.id) navLinks.id = "site-navigation-links";
+        hamburger.setAttribute("aria-controls", navLinks.id);
+
+        function setDrawer(open, returnFocus) {
+            hamburger.classList.toggle("active", open);
+            navLinks.classList.toggle("active", open);
+            overlay.classList.toggle("active", open);
+            hamburger.setAttribute("aria-expanded", String(open));
+            hamburger.setAttribute("aria-label", open ? "मेनू बंद करा" : "मेनू उघडा");
+            const icon = hamburger.querySelector("i");
+            if (icon) icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+            navLinks.inert = mobile.matches && !open;
+            if (!open) disclosures.forEach(close => close());
+            if (returnFocus) hamburger.focus();
+        }
+
+        hamburger.addEventListener("click", function () {
+            const open = !navLinks.classList.contains("active");
+            setDrawer(open, !open);
+        });
+        overlay.addEventListener("click", () => setDrawer(false, true));
+        navContainer.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && navLinks.classList.contains("active")) {
+                event.preventDefault();
+                setDrawer(false, true);
             }
+        });
 
-            let hamburgerBtn = document.querySelector(".hamburger-toggle");
-            if (!hamburgerBtn) {
-                hamburgerBtn = document.createElement("button");
-                hamburgerBtn.className = "hamburger-toggle";
-                hamburgerBtn.setAttribute("aria-label", "Toggle Menu");
-                hamburgerBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
-                navContainer.appendChild(hamburgerBtn);
+        navLinks.querySelectorAll(".dropdown").forEach(function (dropdown, index) {
+            const toggle = dropdown.querySelector(".dropdown-toggle");
+            const list = dropdown.querySelector(".dropdown-menu");
+            if (!toggle || !list) return;
+
+            dropdown.dataset.disclosure = "";
+            if (!list.id) list.id = navLinks.id + "-more-" + (index + 1);
+            toggle.setAttribute("aria-controls", list.id);
+            if (toggle.tagName === "A") toggle.setAttribute("role", "button");
+
+            function setOpen(open) {
+                dropdown.classList.toggle("open", open);
+                toggle.setAttribute("aria-expanded", String(open));
             }
-
-            function toggleMenu() {
-                hamburgerBtn.classList.toggle("active");
-                navLinks.classList.toggle("active");
-                overlay.classList.toggle("active");
-
-                const icon = hamburgerBtn.querySelector("i");
-                if (navLinks.classList.contains("active")) {
-                    icon.className = "fa-solid fa-xmark";
-                } else {
-                    icon.className = "fa-solid fa-bars";
+            setOpen(false);
+            disclosures.push(() => setOpen(false));
+            toggle.addEventListener("click", function (event) {
+                event.preventDefault();
+                setOpen(!dropdown.classList.contains("open"));
+            });
+            dropdown.addEventListener("keydown", function (event) {
+                if (event.key === " " && event.target === toggle && toggle.tagName === "A") {
+                    event.preventDefault();
+                    toggle.click();
+                } else if (event.key === "Escape" && dropdown.classList.contains("open")) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setOpen(false);
+                    toggle.focus();
                 }
-            }
+            });
+            dropdown.addEventListener("mouseenter", () => { if (!mobile.matches) setOpen(true); });
+            dropdown.addEventListener("mouseleave", () => {
+                if (!mobile.matches && !dropdown.contains(document.activeElement)) setOpen(false);
+            });
+            dropdown.addEventListener("focusout", (event) => {
+                if (!dropdown.contains(event.relatedTarget)) setOpen(false);
+            });
+        });
 
-            hamburgerBtn.onclick = toggleMenu;
-            overlay.onclick = toggleMenu;
-
-            const dropdown = document.querySelector(".dropdown");
-            const dropdownToggle = document.querySelector(".dropdown-toggle");
-
-            if (dropdownToggle && dropdown) {
-                dropdownToggle.onclick = function (e) {
-                    if (window.innerWidth <= 768) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        dropdown.classList.toggle("open");
-                        dropdown.classList.toggle("active");
-                    }
-                };
-            }
-
-            if (window.innerWidth <= 768 && !document.querySelector(".bottom-nav-bar")) {
-                const bottomNav = document.createElement("div");
+        function updateLayout() {
+            setDrawer(false, false);
+            if (mobile.matches && !document.querySelector(".bottom-nav-bar")) {
+                const bottomNav = document.createElement("nav");
                 bottomNav.className = "bottom-nav-bar";
+                bottomNav.setAttribute("aria-label", "झटपट दुवे");
                 bottomNav.innerHTML = `
                     <a href="/index.html" class="bottom-nav-item">
-                        <i class="fa-solid fa-house"></i>
+                        <i class="fa-solid fa-house" aria-hidden="true"></i>
                         <span>मुख्य पृष्ठ</span>
                     </a>
                     <a href="/sarth-haripath.html" class="bottom-nav-item">
-                        <i class="fa-solid fa-book-open"></i>
+                        <i class="fa-solid fa-book-open" aria-hidden="true"></i>
                         <span>हरिपाठ</span>
                     </a>
                     <a href="/sant-sahitya.html" class="bottom-nav-item">
-                        <i class="fa-solid fa-layer-group"></i>
+                        <i class="fa-solid fa-landmark" aria-hidden="true"></i>
                         <span>संत साहित्य</span>
                     </a>
-                   <a href="/madat.html" class="bottom-nav-item">
-                        <i class="fa-solid fa-hand-holding-heart"></i>
+                    <a href="/madat.html" class="bottom-nav-item">
+                        <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>
                         <span>मदत</span>
                     </a>
                 `;
                 document.body.appendChild(bottomNav);
             }
         }
+        mobile.addEventListener("change", updateLayout);
+        updateLayout();
     }
 
     initNavigation();
@@ -113,9 +158,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js")
             .then(function () {
-                return loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js");
-            })
-            .then(function () {
                 return loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js");
             })
             .then(function () {
@@ -134,16 +176,15 @@ document.addEventListener("DOMContentLoaded", function () {
                     firebase.initializeApp(firebaseConfig);
                 }
 
-                initSantvaniShareAndComments();
+                initSantvaniShareAndComments(loadFirebaseScript);
             }).catch(function (error) {
                 console.error("Firebase comments could not initialize:", error);
             });
     }
 });
 
-function initSantvaniShareAndComments() {
+function initSantvaniShareAndComments(loadFirebaseScript) {
     var db = firebase.database();
-    var auth = firebase.auth();
     var pageId = window.location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
     var pageUrl = encodeURIComponent(window.location.href);
     var pageTitle = encodeURIComponent(document.title || "संतवाणी");
@@ -174,8 +215,8 @@ function initSantvaniShareAndComments() {
             </h3>
 
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;">
-                <input type="text" id="fb-comment-name" maxlength="120" placeholder="तुमचे नाव *" style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'">
-                <textarea id="fb-comment-text" maxlength="4000" rows="3" placeholder="आपली प्रतिक्रिया किंवा विचार लिहा..." style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none; resize: vertical;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'"></textarea>
+                <input type="text" id="fb-comment-name" aria-label="तुमचे नाव" maxlength="120" placeholder="तुमचे नाव *" style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'">
+                <textarea id="fb-comment-text" aria-label="आपली प्रतिक्रिया किंवा विचार" maxlength="4000" rows="3" placeholder="आपली प्रतिक्रिया किंवा विचार लिहा..." style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none; resize: vertical;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'"></textarea>
                 <button id="fb-comment-btn" style="align-self: flex-start; padding: 10px 24px; background: #ffb703; color: #000; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">प्रतिक्रिया पाठवा</button>
             </div>
 
@@ -215,14 +256,20 @@ function initSantvaniShareAndComments() {
     var visitorSession;
 
     function ensureVisitor() {
-        if (auth.currentUser) return Promise.resolve();
         if (!visitorSession) {
-            visitorSession = new Promise(function (resolve, reject) {
-                var unsubscribe = auth.onAuthStateChanged(function () {
-                    unsubscribe();
-                    resolve();
-                }, reject);
-            }).then(function () {
+            // Reading public comments does not require the Auth SDK.
+            var authReady = typeof firebase.auth === "function" ? Promise.resolve() :
+                loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js");
+            visitorSession = authReady.then(function () {
+                var auth = firebase.auth();
+                if (auth.currentUser) return auth;
+                return new Promise(function (resolve, reject) {
+                    var unsubscribe = auth.onAuthStateChanged(function () {
+                        unsubscribe();
+                        resolve(auth);
+                    }, reject);
+                });
+            }).then(function (auth) {
                 if (!auth.currentUser) return auth.signInAnonymously();
             }).finally(function () { visitorSession = null; });
         }
@@ -364,8 +411,8 @@ function initSantvaniShareAndComments() {
                     </div>
 
                     <div data-comment-id="reply-input-box-" style="display: none; margin-top: 12px; background: #222; padding: 12px; border-radius: 8px; border: 1px solid #333;">
-                        <input type="text" data-comment-id="reply-name-input-" maxlength="120" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
-                        <textarea data-comment-id="reply-text-input-" maxlength="4000" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
+                        <input type="text" data-comment-id="reply-name-input-" aria-label="उत्तर देणाऱ्याचे नाव" maxlength="120" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
+                        <textarea data-comment-id="reply-text-input-" aria-label="उत्तराचा मजकूर" maxlength="4000" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
                         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                             <button data-comment-action="cancel" style="padding: 5px 12px; background: #444; color: #ccc; border: none; border-radius: 4px; font-size: 11px; cursor: pointer;">रद्द करा</button>
                             <button data-comment-action="submit" style="padding: 5px 14px; background: #ffb703; color: #000; border: none; border-radius: 4px; font-weight: 700; font-size: 11px; cursor: pointer;">उत्तर पाठवा</button>
@@ -505,6 +552,8 @@ function initSantvaniShareAndComments() {
     OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.init({
             appId: "55c5b921-8a05-48af-8db9-517f57cd3d45",
+            // Keep the root worker URL for existing push subscriptions.
+            serviceWorkerParam: { scope: "/push/onesignal/" },
             notifyButton: {
                 enable: true,
                 position: 'bottom-right'

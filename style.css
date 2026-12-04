@@ -656,8 +656,14 @@ body {
     background: transparent;
 }
 
-.nav-links li:hover .dropdown-menu {
+.nav-links .dropdown.open > .dropdown-menu {
     display: block;
+}
+
+@media (min-width: 769px) {
+    .nav-links li:not([data-disclosure]):hover > .dropdown-menu {
+        display: block;
+    }
 }
 
 .dropdown-menu li {
@@ -1469,7 +1475,8 @@ html, body {
         cursor: pointer;
         z-index: 10002 !important;
         padding: 5px 10px;
-        outline: none;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     /* मोबाईल स्लाइड ड्रॉवर */
@@ -1481,6 +1488,8 @@ html, body {
         width: 75%;
         max-width: 320px;
         height: 100vh !important;
+        height: 100dvh !important;
+        visibility: hidden;
         background: #140b07 !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -1491,13 +1500,15 @@ html, body {
         padding: 80px 20px 30px 20px !important;
         box-shadow: -5px 0 25px rgba(0, 0, 0, 0.9);
         z-index: 10001 !important;
-        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.35s !important;
         overflow-y: auto;
         overflow-x: hidden;
     }
 
     .nav-links.active {
         right: 0 !important;
+        visibility: visible;
+        transition-delay: 0s !important;
     }
 
     .nav-links li {
@@ -1535,8 +1546,7 @@ html, body {
         width: 100%;
     }
 
-    .dropdown.open .dropdown-menu,
-    .dropdown.active .dropdown-menu {
+    .dropdown.open .dropdown-menu {
         display: block !important;
     }
 
@@ -1656,6 +1666,17 @@ main h4 {
     margin-bottom: 12px;
 }
 
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--royal-gold, #ffcc00);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-links, .nav-links.active, .menu-overlay {
+        transition: none !important;
+    }
+}
 
 /* Full-screen Dark Red Splash Screen (9:16) */
 #santvani-splash-screen {
