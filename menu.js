@@ -101,32 +101,40 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     if (!isExcluded) {
-        var script1 = document.createElement("script");
-        script1.src = "https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js";
-        document.head.appendChild(script1);
+        function loadFirebaseScript(src) {
+            return new Promise(function (resolve, reject) {
+                var script = document.createElement("script");
+                script.onload = resolve;
+                script.onerror = function () { reject(new Error("Could not load " + src)); };
+                script.src = src;
+                document.head.appendChild(script);
+            });
+        }
 
-        var script2 = document.createElement("script");
-        script2.src = "https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js";
-        document.head.appendChild(script2);
+        loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js")
+            .then(function () {
+                return loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js");
+            })
+            .then(function () {
+                const firebaseConfig = {
+                    apiKey: "AIzaSyBQTDVzvz5tFktEEsnPZQ6G_ADoxGL0ZW4",
+                    authDomain: "santvani-48d18.firebaseapp.com",
+                    databaseURL: "https://santvani-48d18-default-rtdb.firebaseio.com",
+                    projectId: "santvani-48d18",
+                    storageBucket: "santvani-48d18.firebasestorage.app",
+                    messagingSenderId: "769467907364",
+                    appId: "1:769467907364:web:4fe85b182eb43359f707b1",
+                    measurementId: "G-D5XSFWVWTP"
+                };
 
-        script2.onload = function () {
-            const firebaseConfig = {
-                apiKey: "AIzaSyBQTDVzvz5tFktEEsnPZQ6G_ADoxGL0ZW4",
-                authDomain: "santvani-48d18.firebaseapp.com",
-                databaseURL: "https://santvani-48d18-default-rtdb.firebaseio.com",
-                projectId: "santvani-48d18",
-                storageBucket: "santvani-48d18.firebasestorage.app",
-                messagingSenderId: "769467907364",
-                appId: "1:769467907364:web:4fe85b182eb43359f707b1",
-                measurementId: "G-D5XSFWVWTP"
-            };
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
 
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-
-            initSantvaniShareAndComments();
-        };
+                initSantvaniShareAndComments();
+            }).catch(function (error) {
+                console.error("Firebase comments could not initialize:", error);
+            });
     }
 });
 
@@ -239,43 +247,54 @@ function initSantvaniShareAndComments() {
         snapshot.forEach(function (childSnapshot) {
             totalCount++;
             var commentKey = childSnapshot.key;
-            var data = childSnapshot.val();
-            var firstChar = data.name ? data.name.charAt(0).toUpperCase() : 'U';
+            var data = childSnapshot.val() || {};
+            var name = String(data.name || "");
+            var likes = Math.max(0, parseInt(data.likes, 10) || 0);
+            var dislikes = Math.max(0, parseInt(data.dislikes, 10) || 0);
 
             var replyCount = 0;
-            var repliesHtml = "";
+            var replies = document.createDocumentFragment();
 
             if (data.replies) {
                 var replyKeys = Object.keys(data.replies);
                 replyCount = replyKeys.length;
 
                 replyKeys.forEach(function (rKey) {
-                    var reply = data.replies[rKey];
-                    var isAdmin = reply.name && (reply.name.includes("Admin") || reply.name.includes("संतवाणी"));
-                    var replyChar = reply.name ? reply.name.charAt(0).toUpperCase() : 'A';
+                    var reply = data.replies[rKey] || {};
+                    var replyName = String(reply.name || "");
+                    var isAdmin = replyName && (replyName.includes("Admin") || replyName.includes("संतवाणी"));
+                    var replyCard = document.createElement("template");
 
-                    repliesHtml += `
+                    replyCard.innerHTML = `
                         <div style="margin-top: 12px; display: flex; gap: 10px; align-items: flex-start;">
-                            <div style="width: 32px; height: 32px; background: ${isAdmin ? '#0284c7' : '#333'}; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; border: 1px solid #444;">
-                                ${isAdmin ? '<i class="fa-solid fa-check"></i>' : replyChar}
+                            <div data-reply-initial style="width: 32px; height: 32px; background: ${isAdmin ? '#0284c7' : '#333'}; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; border: 1px solid #444;">
+                                ${isAdmin ? '<i class="fa-solid fa-check"></i>' : ''}
                             </div>
                             <div style="flex: 1; background: #1a1a1a; padding: 10px 14px; border-radius: 8px; border-left: 3px solid ${isAdmin ? '#38bdf8' : '#ffb703'};">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong style="color: ${isAdmin ? '#38bdf8' : '#ffb703'}; font-size: 13px; font-weight: 600;">
-                                        ${isAdmin ? '<span style="background:#0284c7; color:#fff; font-size:9px; padding:1px 5px; border-radius:3px; margin-right:4px;">ADMIN</span>' : ''} ${reply.name}
+                                        ${isAdmin ? '<span style="background:#0284c7; color:#fff; font-size:9px; padding:1px 5px; border-radius:3px; margin-right:4px;">ADMIN</span>' : ''}<span data-reply-name></span>
                                     </strong>
-                                    <span style="color: #666; font-size: 11px;">${reply.timestamp || ''}</span>
+                                    <span data-reply-time style="color: #666; font-size: 11px;"></span>
                                 </div>
-                                <div style="margin: 0; color: #e0e0e0; font-size: 13px; line-height: 1.5;">${reply.text}</div>
+                                <div data-reply-text style="margin: 0; color: #e0e0e0; font-size: 13px; line-height: 1.5;"></div>
                                 
                                 <div style="display: flex; gap: 12px; margin-top: 6px;">
-                                    <button onclick="window.toggleReplyBox('${commentKey}', '${reply.name}')" style="background:none; border:none; color:#38bdf8; cursor:pointer; font-size:11px; padding:0; font-weight:600;">
+                                    <button data-reply-to style="background:none; border:none; color:#38bdf8; cursor:pointer; font-size:11px; padding:0; font-weight:600;">
                                         <i class="fa-regular fa-comment"></i> उत्तर द्या
                                     </button>
                                 </div>
                             </div>
                         </div>
                     `;
+                    if (!isAdmin) replyCard.content.querySelector("[data-reply-initial]").textContent = replyName.charAt(0).toUpperCase() || "A";
+                    replyCard.content.querySelector("[data-reply-name]").textContent = (isAdmin ? " " : "") + replyName;
+                    replyCard.content.querySelector("[data-reply-time]").textContent = String(reply.timestamp || "");
+                    replyCard.content.querySelector("[data-reply-text]").textContent = String(reply.text || "");
+                    replyCard.content.querySelector("[data-reply-to]").addEventListener("click", function () {
+                        window.toggleReplyBox(commentKey, replyName);
+                    });
+                    replies.appendChild(replyCard.content);
                 });
             }
 
@@ -285,51 +304,71 @@ function initSantvaniShareAndComments() {
             var toggleRepliesBtn = "";
             if (replyCount > 0) {
                 toggleRepliesBtn = `
-                    <button onclick="window.toggleRepliesContainer('${commentKey}')" style="background:none; border:none; color:#38bdf8; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; display:flex; align-items:center; gap:5px; padding:0;">
-                        <i class="fa-solid fa-caret-down"></i> <span id="toggle-text-${commentKey}">▼ ${replyCount} उत्तरे पाहा</span>
+                    <button data-comment-action="toggle" style="background:none; border:none; color:#38bdf8; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; display:flex; align-items:center; gap:5px; padding:0;">
+                        <i class="fa-solid fa-caret-down"></i> <span data-comment-id="toggle-text-">▼ ${replyCount} उत्तरे पाहा</span>
                     </button>
                 `;
             }
 
             commentBox.innerHTML = `
-                <div style="width: 38px; height: 38px; background: #262626; color: #ffb703; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; border: 1px solid #333;">
-                    ${firstChar}
+                <div data-comment-initial style="width: 38px; height: 38px; background: #262626; color: #ffb703; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0; border: 1px solid #333;">
                 </div>
                 <div style="flex: 1;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <strong style="color: #ffb703; font-size: 14px; font-weight: 600;">${data.name}</strong>
-                        <span style="color: #666; font-size: 12px;">${data.timestamp}</span>
+                        <strong data-comment-name style="color: #ffb703; font-size: 14px; font-weight: 600;"></strong>
+                        <span data-comment-time style="color: #666; font-size: 12px;"></span>
                     </div>
-                    <div style="margin: 0; color: #e0e0e0; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${data.text}</div>
+                    <div data-comment-text style="margin: 0; color: #e0e0e0; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
                     
                     <div style="display: flex; align-items: center; gap: 18px; margin-top: 8px; font-size: 12px; color: #888;">
-                        <button onclick="window.likeComment('${commentKey}', ${data.likes || 0})" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
-                            <i class="fa-regular fa-thumbs-up"></i> <span>${data.likes || 0}</span>
+                        <button data-comment-action="like" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
+                            <i class="fa-regular fa-thumbs-up"></i> <span data-comment-likes></span>
                         </button>
-                        <button onclick="window.dislikeComment('${commentKey}', ${data.dislikes || 0})" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
-                            <i class="fa-regular fa-thumbs-down"></i> <span>${data.dislikes || 0}</span>
+                        <button data-comment-action="dislike" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
+                            <i class="fa-regular fa-thumbs-down"></i> <span data-comment-dislikes></span>
                         </button>
-                        <button onclick="window.toggleReplyBox('${commentKey}', '${data.name}')" style="background:none; border:none; color:#38bdf8; cursor:pointer; font-weight:600; font-size:12px; padding:0; display:flex; align-items:center; gap:4px;">
+                        <button data-comment-action="reply" style="background:none; border:none; color:#38bdf8; cursor:pointer; font-weight:600; font-size:12px; padding:0; display:flex; align-items:center; gap:4px;">
                             <i class="fa-regular fa-comment"></i> उत्तर द्या
                         </button>
                     </div>
 
-                    <div id="reply-input-box-${commentKey}" style="display: none; margin-top: 12px; background: #222; padding: 12px; border-radius: 8px; border: 1px solid #333;">
-                        <input type="text" id="reply-name-input-${commentKey}" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
-                        <textarea id="reply-text-input-${commentKey}" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
+                    <div data-comment-id="reply-input-box-" style="display: none; margin-top: 12px; background: #222; padding: 12px; border-radius: 8px; border: 1px solid #333;">
+                        <input type="text" data-comment-id="reply-name-input-" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
+                        <textarea data-comment-id="reply-text-input-" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
                         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
-                            <button onclick="window.toggleReplyBox('${commentKey}')" style="padding: 5px 12px; background: #444; color: #ccc; border: none; border-radius: 4px; font-size: 11px; cursor: pointer;">रद्द करा</button>
-                            <button onclick="window.submitUserReply('${commentKey}')" style="padding: 5px 14px; background: #ffb703; color: #000; border: none; border-radius: 4px; font-weight: 700; font-size: 11px; cursor: pointer;">उत्तर पाठवा</button>
+                            <button data-comment-action="cancel" style="padding: 5px 12px; background: #444; color: #ccc; border: none; border-radius: 4px; font-size: 11px; cursor: pointer;">रद्द करा</button>
+                            <button data-comment-action="submit" style="padding: 5px 14px; background: #ffb703; color: #000; border: none; border-radius: 4px; font-weight: 700; font-size: 11px; cursor: pointer;">उत्तर पाठवा</button>
                         </div>
                     </div>
 
                     ${toggleRepliesBtn}
 
-                    <div id="replies-list-${commentKey}" style="display: none; padding-left: 10px; border-left: 2px solid #333; margin-top: 6px;">
-                        ${repliesHtml}
+                    <div data-comment-id="replies-list-" style="display: none; padding-left: 10px; border-left: 2px solid #333; margin-top: 6px;">
                     </div>
                 </div>
             `;
+            commentBox.querySelector("[data-comment-initial]").textContent = name.charAt(0).toUpperCase() || "U";
+            commentBox.querySelector("[data-comment-name]").textContent = name;
+            commentBox.querySelector("[data-comment-time]").textContent = String(data.timestamp || "");
+            commentBox.querySelector("[data-comment-text]").textContent = String(data.text || "");
+            commentBox.querySelector("[data-comment-likes]").textContent = likes;
+            commentBox.querySelector("[data-comment-dislikes]").textContent = dislikes;
+            commentBox.querySelectorAll("[data-comment-id]").forEach(function (element) {
+                element.id = element.dataset.commentId + commentKey;
+            });
+            commentBox.querySelector("[data-comment-id=\"replies-list-\"]").appendChild(replies);
+
+            var commentActions = {
+                like: function () { window.likeComment(commentKey, likes); },
+                dislike: function () { window.dislikeComment(commentKey, dislikes); },
+                reply: function () { window.toggleReplyBox(commentKey, name); },
+                cancel: function () { window.toggleReplyBox(commentKey); },
+                submit: function () { window.submitUserReply(commentKey); },
+                toggle: function () { window.toggleRepliesContainer(commentKey); }
+            };
+            commentBox.querySelectorAll("[data-comment-action]").forEach(function (button) {
+                button.addEventListener("click", commentActions[button.dataset.commentAction]);
+            });
             listContainer.prepend(commentBox);
         });
 

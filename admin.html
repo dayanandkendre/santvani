@@ -1600,8 +1600,8 @@
                         </div>
                         <div style="font-size: 13px; color: #cbd5e1; margin-top: 3px;">${escapeHTML(r.text)}</div>
                         <div class="reply-actions" style="margin-top: 6px;">
-                            <button class="btn-link-action" onclick="handleEditReply('${c.pageId}', '${c.commentId}', '${r.id}', \`${escapeHTML(r.text)}\`)"><i class="fa-solid fa-pen"></i> एडिट</button>
-                            <button class="btn-link-action btn-link-danger" onclick="handleDeleteReply('${c.pageId}', '${c.commentId}', '${r.id}')"><i class="fa-solid fa-trash"></i> डिलीट</button>
+                            <button class="btn-link-action" data-comment-action="edit-reply"><i class="fa-solid fa-pen"></i> एडिट</button>
+                            <button class="btn-link-action btn-link-danger" data-comment-action="delete-reply"><i class="fa-solid fa-trash"></i> डिलीट</button>
                         </div>
                     </div>
                 `).join('');
@@ -1628,7 +1628,7 @@
                         <div class="item-body-text">${escapeHTML(c.text)}</div>
 
                         <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-                            <button class="btn-action-icon btn-danger" onclick="handleDeleteComment('${c.pageId}', '${c.commentId}')">
+                            <button class="btn-action-icon btn-danger" data-comment-action="delete-comment">
                                 <i class="fa-solid fa-trash"></i> प्रतिक्रिया डिलीट करा
                             </button>
                         </div>
@@ -1639,8 +1639,8 @@
                             </div>
                             ${repliesMarkup}
                             <div class="reply-input-bar">
-                                <input type="text" id="reply-input-${c.commentId}" placeholder="संतवाणीच्या नावाने उत्तर लिहा...">
-                                <button class="btn-primary" style="padding: 8px 14px; font-size: 13px;" onclick="handleSendReply('${c.pageId}', '${c.commentId}')">
+                                <input type="text" data-comment-reply-input placeholder="संतवाणीच्या नावाने उत्तर लिहा...">
+                                <button class="btn-primary" style="padding: 8px 14px; font-size: 13px;" data-comment-action="send-reply">
                                     <i class="fa-solid fa-paper-plane"></i> पाठवा
                                 </button>
                             </div>
@@ -1648,6 +1648,18 @@
                     </div>
                 `;
             }).join('');
+
+            Array.from(container.children).forEach((card, index) => {
+                const { pageId, commentId, replies } = list[index];
+                card.querySelector("[data-comment-reply-input]").id = "reply-input-" + commentId;
+                card.querySelector("[data-comment-action=delete-comment]").addEventListener("click", () => handleDeleteComment(pageId, commentId));
+                card.querySelector("[data-comment-action=send-reply]").addEventListener("click", () => handleSendReply(pageId, commentId));
+                card.querySelectorAll(".reply-bubble").forEach((bubble, replyIndex) => {
+                    const reply = replies[replyIndex];
+                    bubble.querySelector("[data-comment-action=edit-reply]").addEventListener("click", () => handleEditReply(pageId, commentId, reply.id, reply.text));
+                    bubble.querySelector("[data-comment-action=delete-reply]").addEventListener("click", () => handleDeleteReply(pageId, commentId, reply.id));
+                });
+            });
         }
 
         async function handleSendReply(pageId, commentId) {
