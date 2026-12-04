@@ -113,6 +113,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js")
             .then(function () {
+                return loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js");
+            })
+            .then(function () {
                 return loadFirebaseScript("https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js");
             })
             .then(function () {
@@ -140,6 +143,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 function initSantvaniShareAndComments() {
     var db = firebase.database();
+    var auth = firebase.auth();
     var pageId = window.location.pathname.replace(/[^a-zA-Z0-9]/g, "_");
     var pageUrl = encodeURIComponent(window.location.href);
     var pageTitle = encodeURIComponent(document.title || "संतवाणी");
@@ -170,11 +174,12 @@ function initSantvaniShareAndComments() {
             </h3>
 
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;">
-                <input type="text" id="fb-comment-name" placeholder="तुमचे नाव *" style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'">
-                <textarea id="fb-comment-text" rows="3" placeholder="आपली प्रतिक्रिया किंवा विचार लिहा..." style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none; resize: vertical;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'"></textarea>
+                <input type="text" id="fb-comment-name" maxlength="120" placeholder="तुमचे नाव *" style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'">
+                <textarea id="fb-comment-text" maxlength="4000" rows="3" placeholder="आपली प्रतिक्रिया किंवा विचार लिहा..." style="padding: 12px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; color: #fff; font-size: 14px; outline: none; resize: vertical;" onfocus="this.style.borderColor='#ffb703'" onblur="this.style.borderColor='#333'"></textarea>
                 <button id="fb-comment-btn" style="align-self: flex-start; padding: 10px 24px; background: #ffb703; color: #000; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">प्रतिक्रिया पाठवा</button>
             </div>
 
+            <div id="fb-comments-status" role="status" style="color: #aaa; font-size: 13px;"></div>
             <div id="fb-comments-list" style="display: flex; flex-direction: column; gap: 20px;"></div>
         </div>
     `;
@@ -203,34 +208,68 @@ function initSantvaniShareAndComments() {
         }
     }
 
-    document.getElementById("fb-comment-btn").onclick = function () {
-        var nameInput = document.getElementById("fb-comment-name");
-        var textInput = document.getElementById("fb-comment-text");
+    var commentsRef = db.ref("publicComments/" + pageId);
+    var status = container.querySelector("#fb-comments-status");
+    var commentButton = container.querySelector("#fb-comment-btn");
+    var pendingReplies = new Set();
+    var visitorSession;
+
+    function ensureVisitor() {
+        if (auth.currentUser) return Promise.resolve();
+        if (!visitorSession) {
+            visitorSession = new Promise(function (resolve, reject) {
+                var unsubscribe = auth.onAuthStateChanged(function () {
+                    unsubscribe();
+                    resolve();
+                }, reject);
+            }).then(function () {
+                if (!auth.currentUser) return auth.signInAnonymously();
+            }).finally(function () { visitorSession = null; });
+        }
+        return visitorSession;
+    }
+
+    function displayCommentDate(record) {
+        if (typeof record.timestamp === "number" && record.timestamp > 0) {
+            return new Date(record.timestamp).toLocaleDateString("mr-IN", { day: "numeric", month: "long", year: "numeric" });
+        }
+        return typeof record.legacyTimestampLabel === "string" ? record.legacyTimestampLabel : "";
+    }
+
+    async function submitText(target, nameInput, textInput) {
         var name = nameInput.value.trim();
         var text = textInput.value.trim();
-
-        if (!name || !text) {
-            alert("कृपया नाव आणि तुमची प्रतिक्रिया दोन्ही प्रविष्ट करा.");
-            return;
+        if (!name || !text || name.length > 120 || text.length > 4000) {
+            status.textContent = "नाव आणि मजकूर द्या. नाव १२० व मजकूर ४००० अक्षरांपर्यंत असावा.";
+            return false;
         }
-
-        // ऑटो नोटिफिकेशन प्रॉम्ट मागणे
+        status.textContent = "";
         requestPushPrompt();
+        try {
+            await ensureVisitor();
+            await target.push({ name: name, text: text, timestamp: firebase.database.ServerValue.TIMESTAMP });
+            return true;
+        } catch (error) {
+            status.textContent = "मजकूर पाठवता आला नाही. कृपया पुन्हा प्रयत्न करा.";
+            return false;
+        }
+    }
 
-        var commentsRef = db.ref("comments/" + pageId);
-        commentsRef.push({
-            name: name,
-            text: text,
-            likes: 0,
-            dislikes: 0,
-            timestamp: new Date().toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-        });
-
-        nameInput.value = "";
-        textInput.value = "";
+    commentButton.onclick = async function () {
+        var nameInput = container.querySelector("#fb-comment-name");
+        var textInput = container.querySelector("#fb-comment-text");
+        if (commentButton.disabled) return;
+        commentButton.disabled = true;
+        try {
+            if (await submitText(commentsRef, nameInput, textInput)) {
+                nameInput.value = "";
+                textInput.value = "";
+            }
+        } finally {
+            commentButton.disabled = false;
+        }
     };
 
-    var commentsRef = db.ref("comments/" + pageId);
     commentsRef.on("value", function (snapshot) {
         var listContainer = document.getElementById("fb-comments-list");
         var countHeader = document.getElementById("total-comments-count");
@@ -249,8 +288,6 @@ function initSantvaniShareAndComments() {
             var commentKey = childSnapshot.key;
             var data = childSnapshot.val() || {};
             var name = String(data.name || "");
-            var likes = Math.max(0, parseInt(data.likes, 10) || 0);
-            var dislikes = Math.max(0, parseInt(data.dislikes, 10) || 0);
 
             var replyCount = 0;
             var replies = document.createDocumentFragment();
@@ -262,7 +299,7 @@ function initSantvaniShareAndComments() {
                 replyKeys.forEach(function (rKey) {
                     var reply = data.replies[rKey] || {};
                     var replyName = String(reply.name || "");
-                    var isAdmin = replyName && (replyName.includes("Admin") || replyName.includes("संतवाणी"));
+                    var isAdmin = reply.verifiedAdmin === true;
                     var replyCard = document.createElement("template");
 
                     replyCard.innerHTML = `
@@ -289,7 +326,7 @@ function initSantvaniShareAndComments() {
                     `;
                     if (!isAdmin) replyCard.content.querySelector("[data-reply-initial]").textContent = replyName.charAt(0).toUpperCase() || "A";
                     replyCard.content.querySelector("[data-reply-name]").textContent = (isAdmin ? " " : "") + replyName;
-                    replyCard.content.querySelector("[data-reply-time]").textContent = String(reply.timestamp || "");
+                    replyCard.content.querySelector("[data-reply-time]").textContent = displayCommentDate(reply);
                     replyCard.content.querySelector("[data-reply-text]").textContent = String(reply.text || "");
                     replyCard.content.querySelector("[data-reply-to]").addEventListener("click", function () {
                         window.toggleReplyBox(commentKey, replyName);
@@ -321,20 +358,14 @@ function initSantvaniShareAndComments() {
                     <div data-comment-text style="margin: 0; color: #e0e0e0; font-size: 14px; line-height: 1.6; white-space: pre-wrap;"></div>
                     
                     <div style="display: flex; align-items: center; gap: 18px; margin-top: 8px; font-size: 12px; color: #888;">
-                        <button data-comment-action="like" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
-                            <i class="fa-regular fa-thumbs-up"></i> <span data-comment-likes></span>
-                        </button>
-                        <button data-comment-action="dislike" style="background:none; border:none; color:#aaa; cursor:pointer; display:flex; align-items:center; gap:5px; font-size:12px; padding:0;">
-                            <i class="fa-regular fa-thumbs-down"></i> <span data-comment-dislikes></span>
-                        </button>
                         <button data-comment-action="reply" style="background:none; border:none; color:#38bdf8; cursor:pointer; font-weight:600; font-size:12px; padding:0; display:flex; align-items:center; gap:4px;">
                             <i class="fa-regular fa-comment"></i> उत्तर द्या
                         </button>
                     </div>
 
                     <div data-comment-id="reply-input-box-" style="display: none; margin-top: 12px; background: #222; padding: 12px; border-radius: 8px; border: 1px solid #333;">
-                        <input type="text" data-comment-id="reply-name-input-" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
-                        <textarea data-comment-id="reply-text-input-" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
+                        <input type="text" data-comment-id="reply-name-input-" maxlength="120" placeholder="तुमचे नाव *" style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; margin-bottom: 8px; outline: none;">
+                        <textarea data-comment-id="reply-text-input-" maxlength="4000" rows="2" placeholder="उत्तर लिहा..." style="width: 100%; padding: 8px 10px; background: #111; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 12px; outline: none; resize: vertical;"></textarea>
                         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
                             <button data-comment-action="cancel" style="padding: 5px 12px; background: #444; color: #ccc; border: none; border-radius: 4px; font-size: 11px; cursor: pointer;">रद्द करा</button>
                             <button data-comment-action="submit" style="padding: 5px 14px; background: #ffb703; color: #000; border: none; border-radius: 4px; font-weight: 700; font-size: 11px; cursor: pointer;">उत्तर पाठवा</button>
@@ -349,21 +380,17 @@ function initSantvaniShareAndComments() {
             `;
             commentBox.querySelector("[data-comment-initial]").textContent = name.charAt(0).toUpperCase() || "U";
             commentBox.querySelector("[data-comment-name]").textContent = name;
-            commentBox.querySelector("[data-comment-time]").textContent = String(data.timestamp || "");
+            commentBox.querySelector("[data-comment-time]").textContent = displayCommentDate(data);
             commentBox.querySelector("[data-comment-text]").textContent = String(data.text || "");
-            commentBox.querySelector("[data-comment-likes]").textContent = likes;
-            commentBox.querySelector("[data-comment-dislikes]").textContent = dislikes;
             commentBox.querySelectorAll("[data-comment-id]").forEach(function (element) {
                 element.id = element.dataset.commentId + commentKey;
             });
             commentBox.querySelector("[data-comment-id=\"replies-list-\"]").appendChild(replies);
 
             var commentActions = {
-                like: function () { window.likeComment(commentKey, likes); },
-                dislike: function () { window.dislikeComment(commentKey, dislikes); },
                 reply: function () { window.toggleReplyBox(commentKey, name); },
                 cancel: function () { window.toggleReplyBox(commentKey); },
-                submit: function () { window.submitUserReply(commentKey); },
+                submit: function () { submitUserReply(commentKey, commentBox); },
                 toggle: function () { window.toggleRepliesContainer(commentKey); }
             };
             commentBox.querySelectorAll("[data-comment-action]").forEach(function (button) {
@@ -372,20 +399,10 @@ function initSantvaniShareAndComments() {
             listContainer.prepend(commentBox);
         });
 
-        if(countHeader) countHeader.innerText = totalCount;
+        if (countHeader) countHeader.innerText = totalCount;
+    }, function () {
+        status.textContent = "प्रतिक्रिया सध्या उपलब्ध नाहीत.";
     });
-
-    window.likeComment = function(key, currentLikes) {
-        db.ref("comments/" + pageId + "/" + key).update({
-            likes: currentLikes + 1
-        });
-    };
-
-    window.dislikeComment = function(key, currentDislikes) {
-        db.ref("comments/" + pageId + "/" + key).update({
-            dislikes: currentDislikes + 1
-        });
-    };
 
     window.toggleReplyBox = function(key, tagUser) {
         var box = document.getElementById("reply-input-box-" + key);
@@ -417,43 +434,29 @@ function initSantvaniShareAndComments() {
         }
     };
 
-    window.submitUserReply = function(commentKey) {
-        var nameInp = document.getElementById("reply-name-input-" + commentKey);
-        var textInp = document.getElementById("reply-text-input-" + commentKey);
-        var name = nameInp.value.trim();
-        var text = textInp.value.trim();
-
-        if (!name || !text) {
-            alert("कृपया तुमचे नाव आणि उत्तर दोन्ही प्रविष्ट करा.");
-            return;
-        }
-
-        // रिप्लाय देतानासुद्धा नोटिफिकेशन प्रॉम्ट कॉल करणे
-        requestPushPrompt();
-
-        var replyData = {
-            name: name,
-            text: text,
-            timestamp: new Date().toLocaleDateString('mr-IN', { day: 'numeric', month: 'long', year: 'numeric' })
-        };
-
-        db.ref("comments/" + pageId + "/" + commentKey + "/replies").push(replyData, function(error) {
-            if (!error) {
-                nameInp.value = "";
-                textInp.value = "";
-                
+    async function submitUserReply(commentKey, commentBox) {
+        if (pendingReplies.has(commentKey)) return;
+        var nameInput = commentBox.querySelector("[data-comment-id=\"reply-name-input-\"]");
+        var textInput = commentBox.querySelector("[data-comment-id=\"reply-text-input-\"]");
+        var button = commentBox.querySelector("[data-comment-action=submit]");
+        pendingReplies.add(commentKey);
+        button.disabled = true;
+        try {
+            if (await submitText(commentsRef.child(commentKey).child("replies"), nameInput, textInput)) {
+                nameInput.value = "";
+                textInput.value = "";
                 var box = document.getElementById("reply-input-box-" + commentKey);
                 if (box) box.style.display = "none";
-
-                var container = document.getElementById("replies-list-" + commentKey);
-                var textSpan = document.getElementById("toggle-text-" + commentKey);
-                if (container) {
-                    container.style.display = "block";
-                    if (textSpan) textSpan.innerText = "▲ उत्तरे लपवा";
-                }
+                var replies = document.getElementById("replies-list-" + commentKey);
+                var toggleText = document.getElementById("toggle-text-" + commentKey);
+                if (replies) replies.style.display = "block";
+                if (toggleText) toggleText.textContent = "▲ उत्तरे लपवा";
             }
-        });
-    };
+        } finally {
+            pendingReplies.delete(commentKey);
+            button.disabled = false;
+        }
+    }
 }
 
 (function() {

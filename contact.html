@@ -305,17 +305,17 @@
                     <form id="contactForm">
                         <div class="form-group">
                             <label for="name">आपले नाव</label>
-                            <input type="text" id="name" name="name" class="form-control" placeholder="तुमचे पूर्ण नाव टाका" required>
+                            <input type="text" id="name" maxlength="120" class="form-control" placeholder="तुमचे पूर्ण नाव टाका" required>
                         </div>
                         <div class="form-group">
                             <label for="email">ईमेल आयडी</label>
-                            <input type="email" id="email" name="email" class="form-control" placeholder="तुमचा ईमेल पत्ता टाका" required>
+                            <input type="email" id="email" maxlength="254" class="form-control" placeholder="तुमचा ईमेल पत्ता टाका" required>
                         </div>
                         <div class="form-group">
                             <label for="message">तुमचा संदेश / सूचना</label>
-                            <textarea id="message" name="message" class="form-control" rows="4" placeholder="तुमचा संदेश इथे लिहा..." required></textarea>
+                            <textarea id="message" maxlength="6000" class="form-control" rows="4" placeholder="तुमचा संदेश इथे लिहा..." required></textarea>
                         </div>
-                        <button type="submit" id="submitBtn" class="btn-submit">संदेश पाठवा <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>
+                        <button type="submit" id="submitBtn" disabled class="btn-submit">संदेश पाठवा <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i></button>
                         
                         <div id="form-status"></div>
                     </form>
@@ -415,7 +415,8 @@
     <!-- Firebase Realtime Database Script -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
         // तुमची खरी कन्फिगरेशन जोडली आहे
         const firebaseConfig = {
@@ -432,13 +433,15 @@
         // Firebase initialize करणे
         const app = initializeApp(firebaseConfig);
         const database = getDatabase(app);
+        const auth = getAuth(app);
 
         const contactForm = document.getElementById('contactForm');
         const submitBtn = document.getElementById('submitBtn');
         const formStatus = document.getElementById('form-status');
 
-        contactForm.addEventListener('submit', (e) => {
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (submitBtn.disabled || !contactForm.reportValidity()) return;
 
             const name = document.getElementById('name').value.trim();
             const email = document.getElementById('email').value.trim();
@@ -447,30 +450,28 @@
             submitBtn.disabled = true;
             submitBtn.innerHTML = 'पाठवत आहे... <i class="fa-solid fa-spinner fa-spin"></i>';
 
-            // Realtime Database मधील 'contacts' या नोडमध्ये डेटा सेव्ह करणे
-            const contactsRef = ref(database, 'contacts');
-            
-            push(contactsRef, {
-                name: name,
-                email: email,
-                message: message,
-                date: new Date().toLocaleString('mr-IN')
-            })
-            .then(() => {
-                formStatus.textContent = 'आपला संदेश यशस्वीरीत्या पाठवला गेला आहे!';
-                formStatus.className = 'success';
+            try {
+                if (!name || name.length > 120 || !message || message.length > 6000 ||
+                    email.length > 254 || !/^[A-Za-z0-9._+%'-]+@[A-Za-z0-9.-]+[.][A-Za-z0-9-]{2,63}$/.test(email)) {
+                    formStatus.textContent = "नाव, वैध ईमेल आणि संदेश द्या.";
+                    formStatus.className = "error";
+                    return;
+                }
+                await auth.authStateReady();
+                if (!auth.currentUser) await signInAnonymously(auth);
+                await push(ref(database, "contactInbox"), { name, email, message, date: serverTimestamp() });
+                formStatus.textContent = "आपला संदेश यशस्वीरित्या पाठवला गेला आहे!";
+                formStatus.className = "success";
                 contactForm.reset();
-            })
-            .catch((error) => {
-                console.error("Error writing to Database:", error);
-                formStatus.textContent = 'संदेश पाठवताना अडचण आली. कृपया पुन्हा प्रयत्न करा.';
-                formStatus.className = 'error';
-            })
-            .finally(() => {
+            } catch (error) {
+                formStatus.textContent = "संदेश पाठवताना अडचण आली. कृपया पुन्हा प्रयत्न करा.";
+                formStatus.className = "error";
+            } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = 'संदेश पाठवा <i class="fa-solid fa-paper-plane" style="margin-left: 5px;"></i>';
-            });
+            }
         });
+        submitBtn.disabled = false;
     </script>
 </body>
 </html>
