@@ -240,19 +240,23 @@
     <div class="sv-toast" id="svToast" role="status" aria-live="polite"></div>
 
 <!-- ═══════════════════════════════════════════════════════════════
-     index.html: "सध्याचे सण-उत्सव" विभाग — १३ डिसेंबर २०२६ आवृत्ती
-     कुठे: जुना <section id="current-festivals" ...> पूर्ण काढून त्याच जागी हा पेस्ट करा
-     कार्ड तारखेनुसार लावले आहेत. जुनी तारीख उलटली की ते कार्ड काढा.
+     index.html: "सध्याचे सण-उत्सव" विभाग — स्वयंचलित (auto) आवृत्ती
+     कुठे: जुना <section id="current-festivals" ...> पूर्ण काढून त्याच जागी हा पेस्ट करा.
+     आणि </body> च्या आधी हे जोडा:  <script src="/utsav-cards.js" defer></script>
+     data-panchang / data-cards मधील पाथ तुमच्या फाईलींच्या खऱ्या पाथशी जुळवा.
+     आतील स्थिर कार्ड फक्त "पर्याय" आहेत (JS चालली नाही तर तेच दिसतात).
      ═══════════════════════════════════════════════════════════════ -->
-<section id="current-festivals" class="cat-section">
+<section id="current-festivals" class="cat-section"
+         data-panchang="/data/panchang.csv" data-cards="/data/utsav-cards.csv"
+         data-window="21" data-min="4" data-max="6" data-saint-window="30" data-saint-max="8">
     <div class="cat-container">
         <div class="cat-section-header">
-            <span class="cat-subtitle">मार्गशीर्ष महिना</span>
+            <span class="cat-subtitle">पंचांगानुसार आपोआप अद्ययावत</span>
             <h2 class="cat-title-main">सध्याचे सण-उत्सव</h2>
             <div class="cat-accent">✨</div>
         </div>
 
-        <div class="cat-grid-row">
+        <div class="cat-grid-row" data-utsav-grid>
             <!-- १. चंपाषष्ठी (१५ डिसेंबर) -->
             <div class="cat-card">
                 <div class="cat-img-wrapper">
@@ -332,11 +336,17 @@
             </div>
         </div>
 
+        <div data-saint-strip style="display:none; margin-top:28px;">
+            <h3 style="color:#ffb703; font-size:1.05rem; margin:0 0 12px 0;"><i class="fa-solid fa-hands-praying"></i> संत जयंती आणि पुण्यतिथी (येत्या ३० दिवसांत)</h3>
+            <div data-saint-list style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+        </div>
+
         <div style="text-align:center; margin-top:24px;">
             <a href="san-utsav.html" class="cat-link-btn">सर्व सण-उत्सव पाहा <i class="fa-solid fa-arrow-right"></i></a>
         </div>
     </div>
 </section>
+
 
 
     <!-- संत साहित्य विभाग (ग्रिड) -->
@@ -1451,6 +1461,7 @@
     </footer>
 <script src="menu.js" defer></script>
 <script src="dashboard.js" defer></script>
+<script src="/utsav-cards.js" defer></script>
 
 <script>
   // ---- Splash: ek-ch div, ek-ch script ----
