@@ -1,0 +1,151 @@
+﻿/* Santvani theme tokens. Dark mode uses the existing stylesheet values. */
+html[data-theme="light"] {
+    color-scheme: light;
+    --sv-background: #FFF9EE;
+    --sv-surface: #FFFDF6;
+    --sv-tint: #F8EAD5;
+    --sv-warm-tint: #FFE4C4;
+    --sv-rose-tint: #FCE1DF;
+    --sv-green-tint: #E4F2E5;
+    --sv-blue-tint: #E4EEF9;
+    --sv-heading: #8B0000;
+    --sv-body: #33251C;
+    --sv-muted: #675447;
+    --sv-accent: #E87518;
+    --sv-accent-text: #963B0C;
+    --sv-green-text: #246139;
+    --sv-blue-text: #24528A;
+    --sv-border: #E5D4BC;
+    --sv-border-strong: #B87A42;
+    --sv-shadow: rgba(88, 49, 18, .15);
+    --sv-soft-overlay: rgba(229, 212, 188, .27);
+    --sv-on-gold: #33251C;
+
+    --bg-deep: var(--sv-background);
+    --bg-dark: var(--sv-background);
+    --bg-surface: var(--sv-surface);
+    --card-bg: var(--sv-surface);
+    --text-white: var(--sv-body);
+    --text-gold: var(--sv-heading);
+    --text-muted: var(--sv-muted);
+    --royal-gold: var(--sv-heading);
+    --saffron: var(--sv-accent-text);
+    --border-subtle: var(--sv-border);
+    --gold-gradient: linear-gradient(135deg, #FFE7B5, #FFC183);
+    --primary-gradient: linear-gradient(135deg, #FFE2BE, #FFB9A9);
+    --shadow-royal: 0 12px 28px rgba(88, 49, 18, .12), 0 3px 8px rgba(232, 117, 24, .06);
+    --bg: var(--sv-background);
+    --card: var(--sv-surface);
+    --gold: var(--sv-heading);
+    --gold-soft: var(--sv-soft-overlay);
+    --gold-line: var(--sv-border);
+    --muted: var(--sv-muted);
+    background-color: var(--sv-background);
+    color: var(--sv-body);
+}
+
+/* Paint the selected background immediately, without showing unconverted inline colors. */
+html[data-theme="light"][data-theme-pending] body { visibility: hidden; }
+html[data-theme="light"] body { background-color: var(--sv-background); color: var(--sv-body); }
+html[data-theme="light"] :is(h1, h2, h3, h4, h5, h6, .section-title, .card-title) {
+    color: var(--sv-heading) !important;
+}
+html[data-theme="light"] :is(.navbar, .footer, .bottom-nav-bar) {
+    background: var(--sv-surface) !important;
+    border-color: var(--sv-border) !important;
+    color: var(--sv-body);
+}
+html[data-theme="light"] .top-bar {
+    background: linear-gradient(90deg, var(--sv-tint), var(--sv-surface), var(--sv-tint)) !important;
+    border-color: var(--sv-border);
+}
+/* Fill only the transparent center of the original tilak artwork in light mode. */
+html[data-theme="light"] img[src$="logo-tilak.svg"] {
+    background-image: radial-gradient(ellipse 16% 10.7% at 50% 31.6667%, #000000 99%, transparent 100%) !important;
+}
+html[data-theme="light"] .navbar .logo-highlight {
+    background: linear-gradient(135deg, #8B0000, #A6420A) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+html[data-theme="light"] :is(.nav-links a, .dropdown-menu a, .bottom-nav-item) {
+    color: var(--sv-body) !important;
+}
+html[data-theme="light"] :is(.nav-links a.active, .nav-links a:hover, .dropdown-menu a:hover, .bottom-nav-item:hover) {
+    color: var(--sv-heading) !important;
+}
+html[data-theme="light"] .dropdown-menu {
+    background: var(--sv-surface) !important;
+    border-color: var(--sv-border) !important;
+    box-shadow: var(--shadow-royal) !important;
+}
+html[data-theme="light"] .hamburger-toggle { color: var(--sv-accent-text) !important; }
+html[data-theme="light"] .bottom-nav-item i { color: var(--sv-accent-text) !important; }
+html[data-theme="light"] .menu-overlay { background: rgba(38, 23, 12, .65) !important; }
+html[data-theme="light"] .gx-item span {
+    color: #fff !important;
+    background: linear-gradient(transparent, rgba(15, 10, 5, .92)) !important;
+}
+html[data-theme="light"] .gx-toast {
+    background: var(--gold-gradient) !important;
+    color: var(--sv-on-gold) !important;
+}
+html[data-theme="light"] :is(.set-btn, .copy-upi-btn, .amt-btn.active) {
+    background: var(--sv-warm-tint) !important;
+    color: var(--sv-on-gold) !important;
+}
+html[data-theme="light"] :is(input, textarea, select) {
+    color: var(--sv-body);
+    background-color: var(--sv-surface);
+    border-color: var(--sv-border);
+}
+html[data-theme="light"] :is(input, textarea)::placeholder { color: var(--sv-muted); }
+html[data-theme="light"] .btn-premium { background: linear-gradient(135deg, #FFD9A6, var(--sv-accent)) !important; }
+html[data-theme="light"] :is(.btn-premium, .btn-nav:hover, .btn-search, .gx-btn.main) { color: var(--sv-on-gold) !important; }
+html[data-theme="light"] :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline-color: var(--sv-accent-text);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin-inline-start: 8px;
+    order: 1;
+    border: 1px solid var(--border-subtle, #d4af37);
+    border-radius: 50%;
+    color: #fca311;
+    background: transparent;
+    cursor: pointer;
+    line-height: 1;
+    z-index: 10002;
+}
+.theme-toggle svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="light"] .theme-toggle { color: var(--sv-heading); border-color: var(--sv-border-strong); background: var(--sv-surface); }
+.theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.theme-toggle-standalone { position: fixed; top: 8px; right: 8px; }
+@media (max-width: 768px) {
+    .nav-container > .theme-toggle {
+        order: 0;
+        margin-inline-start: auto;
+        margin-inline-end: 8px;
+    }
+    html[data-theme="light"] .nav-links {
+        background: var(--sv-surface) !important;
+        box-shadow: var(--shadow-royal) !important;
+    }
+    html[data-theme="light"] .nav-links li { border-color: var(--sv-border) !important; }
+}
+/* Make room for the desktop control and the longer photo navigation at tablet widths. */
+@media (min-width: 769px) and (max-width: 1180px) {
+    .nav-container:has(> .theme-toggle) { gap: 8px; }
+    .nav-container:has(> .theme-toggle) .nav-links { gap: 8px; min-width: 0; }
+    .nav-container:has(> .theme-toggle) .nav-links > li > a { white-space: normal; }
+    .nav-container > .theme-toggle { margin-inline-start: 0; }
+}

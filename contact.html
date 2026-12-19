@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="mr">
 <head>
+<script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
     <meta name="description" content="संतवाणी डिजिटल लायब्ररीशी संपर्क साधा. आपल्या प्रतिक्रिया, सूचना किंवा शंका आम्हाला कळवा.">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,7 +43,7 @@
         }
         .contact-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
             gap: 40px;
             margin-top: 30px;
         }
@@ -70,6 +71,8 @@
             text-align: center;
         }
         .contact-item p {
+            min-width: 0;
+            overflow-wrap: anywhere;
             font-family: 'Poppins', sans-serif;
             font-size: 1rem;
             color: #dddddd;

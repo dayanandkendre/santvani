@@ -1,4 +1,4 @@
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 6;
 const CACHE_NAME = 'santvani-cache-v' + CACHE_VERSION;
 const PRECACHE_PAGES = ['/', '/index.html'];
 const PUBLIC_ROOT_PAGES = new Set([
@@ -14,7 +14,7 @@ const PUBLIC_ROOT_ASSETS = new Set([
   '/abhang.css', '/dashboard.css', '/gallery.css', '/haripath.css',
   '/saint-grid.css', '/saints.css', '/style.css',
   '/affiliate-widget.js', '/affiliate_books_dataset.js', '/dashboard.js',
-  '/menu.js', '/script.js', '/favicon.ico', '/icon.svg', '/logo-tilak.svg',
+  '/menu.js', '/script.js', '/theme.js', '/theme.css', '/favicon.ico', '/icon.svg', '/logo-tilak.svg',
   '/apple-touch-icon.png'
 ]);
 const PUBLIC_READING_PATH = /^\/(?:pages\/(?:abhang|artisangrah|bharud|blog|ganeshpuran-katha|granth|liturgy|nitya-pathan-stotra|saints)\/|photo\/)[a-z0-9._/-]+\.html$/;

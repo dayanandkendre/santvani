@@ -1,3 +1,6 @@
+var santvaniNavigationOnly = document.currentScript?.hasAttribute("data-navigation-only") ||
+    window.location.pathname.toLowerCase().startsWith("/photo/");
+
 document.addEventListener("DOMContentLoaded", function () {
     // =========================================================
     // 🍔 १. हॅम्बर्गर मेनू आणि नेव्हिगेशन लॉजिक (Fixed)
@@ -5,7 +8,8 @@ document.addEventListener("DOMContentLoaded", function () {
     function initNavigation() {
         const navContainer = document.querySelector(".nav-container");
         const navLinks = document.querySelector(".nav-links");
-        if (!navContainer || !navLinks) return;
+        if (!navContainer || !navLinks || navContainer.dataset.navigationInitialized === "true") return;
+        navContainer.dataset.navigationInitialized = "true";
 
         const mobile = window.matchMedia("(max-width: 768px)");
         const disclosures = [];
@@ -95,8 +99,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         function updateLayout() {
             setDrawer(false, false);
-            if (mobile.matches && !document.querySelector(".bottom-nav-bar")) {
-                const bottomNav = document.createElement("nav");
+            let bottomNav = document.querySelector(".bottom-nav-bar");
+            if (mobile.matches && !bottomNav) {
+                bottomNav = document.createElement("nav");
                 bottomNav.className = "bottom-nav-bar";
                 bottomNav.setAttribute("aria-label", "झटपट दुवे");
                 bottomNav.innerHTML = `
@@ -119,12 +124,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
                 document.body.appendChild(bottomNav);
             }
+            if (bottomNav) bottomNav.hidden = !mobile.matches;
         }
         mobile.addEventListener("change", updateLayout);
         updateLayout();
     }
 
     initNavigation();
+    if (santvaniNavigationOnly) return;
 
     // =========================================================
     // 🔥 2. SHARE BUTTONS + ADVANCED FIREBASE COMMENTS SYSTEM
@@ -515,6 +522,7 @@ function initSantvaniShareAndComments(loadFirebaseScript) {
 })();
 
 (function() {
+    if (santvaniNavigationOnly) return;
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-YEN0M3VBYE';
@@ -532,6 +540,7 @@ function initSantvaniShareAndComments(loadFirebaseScript) {
 // 🔔 ONESIGNAL WEB PUSH NOTIFICATION SYSTEM (OFFSET FIXED)
 // =========================================================
 (function() {
+    if (santvaniNavigationOnly) return;
     // 🎯 मोबाईल आणि डेस्कटॉप दोन्हीवर घंटी वर घेण्यासाठी CSS
     var style = document.createElement('style');
     style.innerHTML = `
@@ -566,6 +575,7 @@ function initSantvaniShareAndComments(loadFirebaseScript) {
 
 
 document.addEventListener("DOMContentLoaded", function() {
+    if (santvaniNavigationOnly) return;
     // १. सर्व भावार्थ थेट शो करा (Inline Style काढून टाका)
     document.querySelectorAll('[id^="bhavarth-text-"]').forEach(el => el.style.setProperty('display', 'block', 'important'));
     
@@ -573,6 +583,7 @@ document.addEventListener("DOMContentLoaded", function() {
     document.querySelectorAll('[id^="toggle-btn-"]').forEach(el => el.style.setProperty('display', 'none', 'important'));
 });
 document.addEventListener("DOMContentLoaded", function () {
+    if (santvaniNavigationOnly) return;
     // १. HTML मधील 'display: none' काढून भावार्थ १००% नेहमी दाखवा
     document.querySelectorAll('.bhavarth-text').forEach(function (el) {
         el.style.setProperty('display', 'block', 'important');
@@ -607,6 +618,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // 🙏 DESKTOP FLOATING 'मदत' BUTTON (BOTTOM-LEFT)
 // =========================================================
 (function () {
+    if (santvaniNavigationOnly) return;
     // १. जर सध्याचे पान 'madat.html' असेल तर हे बटण दाखवू नका
     if (window.location.pathname.toLowerCase().indexOf("madat.html") !== -1) return;
 
