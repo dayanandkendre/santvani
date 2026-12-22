@@ -372,12 +372,30 @@ html[data-theme="light"] .av-page {
     .av-categories, .av-related-grid, .av-gallery { gap: 16px; }
     .av-wrap :is(.av-category,.av-saint,.av-festival,.av-deity) { padding: 18px 18px 22px; }
     .av-page .av-collection-hero { padding: 48px 20px; }
+    .av-hero-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: min(100%, 360px);
+        margin-inline: auto;
+        gap: 10px;
+    }
+    .av-hero-actions > a {
+        align-self: stretch;
+        min-width: 0;
+        padding-inline: 8px;
+        gap: 6px;
+        white-space: nowrap;
+        text-align: center;
+    }
+    .av-hero-actions > a:nth-child(n+3) {
+        grid-column: 1 / -1;
+        justify-self: center;
+        max-width: 100%;
+    }
 }
 @media (max-width: 380px) {
     .av-content { padding-inline: 12px; }
     .av-wrap :is(.av-category,.av-saint,.av-festival,.av-deity) { padding: 15px 15px 20px; }
-    .av-hero-actions { flex-direction: column; align-items: stretch; }
-    .av-hero-actions a { align-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) {
     .av-content *, .av-content *::before, .av-content *::after, .av-hero-actions a { scroll-behavior: auto; transition: none; animation: none; }
