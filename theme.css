@@ -130,6 +130,18 @@ html[data-theme="light"] :where(a, button, input, textarea, select, [tabindex]):
 html[data-theme="light"] .theme-toggle { color: var(--sv-heading); border-color: var(--sv-border-strong); background: var(--sv-surface); }
 .theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .theme-toggle-standalone { position: fixed; top: 8px; right: 8px; }
+
+/* Amrutvani occupies the existing desktop CTA slot and the mobile drawer. */
+.navbar .btn-nav.amrutvani-header-cta {
+    min-width: 135px;
+    text-align: center;
+    white-space: nowrap;
+    background: var(--gold-gradient, linear-gradient(135deg, #FDD66B, #FFB703));
+    color: #33251C !important;
+}
+@media (min-width: 769px) {
+    .nav-links > .nav-amrutvani-mobile { display: none !important; }
+}
 @media (max-width: 768px) {
     .nav-container > .theme-toggle {
         order: 0;

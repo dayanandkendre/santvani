@@ -11,6 +11,29 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!navContainer || !navLinks || navContainer.dataset.navigationInitialized === "true") return;
         navContainer.dataset.navigationInitialized = "true";
 
+        // Preserve the desktop menu width; the drawer has a dedicated Amrutvani link.
+        const ekadashi = Array.from(navLinks.children).find(item =>
+            item.querySelector(':scope > a[href$="ekadashi-vrat.html"]'));
+        let menuItem = navLinks.querySelector(':scope > li > a[href="/amrutvani.html"]')?.parentElement;
+        if (!menuItem) {
+            menuItem = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = '/amrutvani.html';
+            link.textContent = 'अमृतवाणी';
+            menuItem.append(link);
+            if (ekadashi) ekadashi.after(menuItem);
+            else navLinks.insertBefore(menuItem, navLinks.querySelector(':scope > .dropdown'));
+        }
+        const readingCta = navContainer.querySelector('.btn-nav');
+        if (readingCta?.textContent.trim() === 'वाचन सुरू करा') {
+            readingCta.href = '/amrutvani.html';
+            readingCta.textContent = 'अमृतवाणी';
+            readingCta.classList.add('amrutvani-header-cta');
+        }
+
+        const hasDesktopCta = readingCta?.getAttribute('href') === '/amrutvani.html';
+        menuItem.classList.toggle('nav-amrutvani-mobile', hasDesktopCta);
+
         const mobile = window.matchMedia("(max-width: 768px)");
         const disclosures = [];
         let overlay = document.querySelector(".menu-overlay");
@@ -98,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         function updateLayout() {
+            menuItem.hidden = hasDesktopCta && !mobile.matches;
             setDrawer(false, false);
             let bottomNav = document.querySelector(".bottom-nav-bar");
             if (mobile.matches && !bottomNav) {

@@ -1,0 +1,14 @@
+﻿Akshar-Regular.ttf, Akshar-Medium.ttf, Akshar-Light.ttf
+Copyright 2022 The Akshar Type Project Authors (https://github.com/tallchai/akshar-type)
+The supplied local binaries identify SIL Open Font License 1.1 in their embedded license metadata. The project license is included as Akshar-OFL.txt.
+Source: user-supplied, unaltered local font files.
+Upstream license: https://github.com/google/fonts/blob/main/ofl/akshar/OFL.txt
+
+RozhaOne-Regular.ttf
+Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
+The official binary identifies SIL Open Font License 1.1 in its embedded metadata. RozhaOne-OFL.txt is the accompanying upstream license.
+Source: https://github.com/google/fonts/tree/main/ofl/rozhaone
+
+These files are hosted only for Amrutvani. Existing Eczar and Noto Sans Devanagari assets and their notices are retained for the independent Sant Subhashite reading-page export.
+
+Phase 13: WOFF files are full-font compressed containers derived from the four licensed TTF files above using fontTools. No glyphs, shaping tables, font names or copyright notices were removed. The same SIL OFL 1.1 licenses apply; the original TTF files remain as fallback.

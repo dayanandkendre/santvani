@@ -1,0 +1,74 @@
+@font-face {
+    font-family: 'AV Home Akshar';
+    src: url('fonts/Akshar-Regular.woff') format('woff');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'AV Home Akshar';
+    src: url('fonts/Akshar-Light.woff') format('woff');
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'AV Home Rozha';
+    src: url('fonts/RozhaOne-Regular.woff') format('woff');
+    font-weight: 400;
+    font-display: swap;
+}
+.home-av-section { padding: 38px 16px; }
+.home-av-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 930px;
+    margin: 22px auto;
+}
+.home-av-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    aspect-ratio: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 22px 22px 62px;
+    text-align: center;
+    border: 1px solid var(--home-av-metal);
+    border-radius: 12px;
+    background: var(--home-av-base) !important;
+    color: var(--home-av-copy) !important;
+    font-family: 'AV Home Akshar', sans-serif;
+    font-synthesis: none;
+    container-type: inline-size;
+}
+.home-av-card::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--home-av-metal);
+    opacity: .35;
+    border-radius: 7px;
+    pointer-events: none;
+}
+.home-av-card blockquote {
+    margin: 0;
+    font: 400 clamp(17px, 8cqw, 23px)/1.55 'AV Home Akshar', sans-serif;
+    color: var(--home-av-copy) !important;
+}
+.home-av-card figcaption { display: grid; gap: 4px; font-size: 14px; font-weight: 300; line-height: 1.4; }
+.home-av-card figcaption a, .home-av-card figcaption span { color: var(--home-av-metal) !important; }
+.home-av-card figcaption a { font-size: 12px; text-decoration: underline; }
+.home-av-brand { position: absolute; bottom: 19px; left: 12px; right: 12px; display: grid; line-height: 1.35; color: var(--home-av-metal) !important; }
+.home-av-brand span:first-child { font: 400 16px/1.2 'AV Home Rozha', serif; }
+.home-av-brand span:last-child { font-size: 11px; }
+.home-av-cta { text-align: center; }
+@media (max-width: 768px) {
+    .home-av-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .home-av-grid { grid-template-columns: minmax(0, 1fr); max-width: 310px; }
+    .home-av-card { padding: 18px 18px 58px; }
+}
