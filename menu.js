@@ -1,5 +1,6 @@
 var santvaniNavigationOnly = document.currentScript?.hasAttribute("data-navigation-only") ||
     window.location.pathname.toLowerCase().startsWith("/photo/");
+var santvaniAnalyticsEnabled = document.currentScript?.hasAttribute("data-analytics");
 
 document.addEventListener("DOMContentLoaded", function () {
     // =========================================================
@@ -538,6 +539,7 @@ function initSantvaniShareAndComments(loadFirebaseScript) {
 }
 
 (function() {
+    if (document.head.querySelector('link[rel~="icon"][href="/favicon.ico"]')) return;
     const favicon = document.createElement('link');
     favicon.rel = 'icon';
     favicon.type = 'image/x-icon';
@@ -546,7 +548,8 @@ function initSantvaniShareAndComments(loadFirebaseScript) {
 })();
 
 (function() {
-    if (santvaniNavigationOnly) return;
+    if (santvaniNavigationOnly && !santvaniAnalyticsEnabled) return;
+    if (document.head.querySelector('script[src="https://www.googletagmanager.com/gtag/js?id=G-YEN0M3VBYE"]')) return;
     var gaScript = document.createElement('script');
     gaScript.async = true;
     gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-YEN0M3VBYE';

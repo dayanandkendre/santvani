@@ -11,6 +11,12 @@
     }
     let theme = storedTheme();
     root.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"][data-light-color]');
+    const darkThemeColor = themeColor?.content;
+    function updateThemeColor() {
+        if (themeColor) themeColor.content = theme === "light" ? themeColor.dataset.lightColor : darkThemeColor;
+    }
+    updateThemeColor();
     if (theme === "light") root.setAttribute("data-theme-pending", "");
     let toggle;
     let initialized = false;
@@ -140,6 +146,7 @@
             try { adaptPage(); watchDynamicStyles(); } finally { root.removeAttribute("data-theme-pending"); }
         }
         root.dataset.theme=theme;
+        updateThemeColor();
         if (save) try { localStorage.setItem(key,theme); } catch (_) { /* Preference remains for this page. */ }
         refreshButton();
     }
